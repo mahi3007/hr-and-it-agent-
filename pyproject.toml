@@ -1,0 +1,17 @@
+[project]
+name = "hr-it-helpdesk-agent"
+version = "1.0.0"
+description = "Secure, voice-enabled HR & IT Helpdesk Agent using RAG, MCP, LangGraph, PostgreSQL RLS, SSE sentence-gated streaming, monday.com ticketing, and Docker."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "integration: requires running Docker services (Postgres, Qdrant, MCP)",
+    "live: makes live calls to LLM, STT/TTS, or monday.com sandbox",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

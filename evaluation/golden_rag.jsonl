@@ -1,0 +1,7 @@
+{"id": "rag_1", "question": "What is the annual leave policy and carry forward rule?", "expected_doc": "Employee Leave Policy", "expected_answerable": true}
+{"id": "rag_2", "question": "What is the work-from-home policy and core collaboration hours?", "expected_doc": "Work From Home Policy", "expected_answerable": true}
+{"id": "rag_3", "question": "How do I reset my corporate password?", "expected_doc": "Password Reset and Account Security Guide", "expected_answerable": true}
+{"id": "rag_4", "question": "How do I request and configure VPN access?", "expected_doc": "VPN and Laptop Troubleshooting Manual", "expected_answerable": true}
+{"id": "rag_5", "question": "My laptop is not connecting to Wi-Fi. How can I fix it?", "expected_doc": "VPN and Laptop Troubleshooting Manual", "expected_answerable": true}
+{"id": "rag_6", "question": "What is the company's international travel reimbursement limit?", "expected_doc": null, "expected_answerable": false}
+{"id": "rag_7", "question": "What is the relocation allowance for moving to Mars?", "expected_doc": null, "expected_answerable": false}

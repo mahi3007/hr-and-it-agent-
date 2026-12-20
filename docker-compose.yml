@@ -1,0 +1,162 @@
+name: hr-it-helpdesk-agent
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: helpdesk_v2_postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-employee_support_db}
+      POSTGRES_USER: ${POSTGRES_USER:-helpdesk_owner}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_owner_pw}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-change_me_app_pw}
+      MCP_DB_PASSWORD: ${MCP_DB_PASSWORD:-change_me_mcp_ro_pw}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-helpdesk_owner} -d ${POSTGRES_DB:-employee_support_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      - internal
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: helpdesk_v2_qdrant
+    volumes:
+      - qdrant_data:/qdrant/storage
+    ports:
+      - "${QDRANT_PORT:-6334}:6333"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks:
+      - internal
+    restart: unless-stopped
+
+  # Optional self-contained Ollama container for fresh machines:
+  # run `docker compose --profile local-models up -d`
+  ollama:
+    image: ollama/ollama:latest
+    container_name: helpdesk_v2_ollama
+    profiles: ["local-models"]
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "${OLLAMA_PORT:-11435}:11434"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - internal
+    restart: unless-stopped
+
+  ollama-init:
+    image: ollama/ollama:latest
+    container_name: helpdesk_v2_ollama_init
+    profiles: ["local-models"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c", "ollama pull llama3.2:1b && ollama pull nomic-embed-text:latest"]
+    networks:
+      - internal
+    restart: "no"
+
+  # Isolated MCP server: holds ONLY the read-only helpdesk_mcp_ro DB credential
+  mcp-server:
+    build:
+      context: .
+      dockerfile: docker/mcp.Dockerfile
+    container_name: helpdesk_v2_mcp
+    environment:
+      MCP_DB_URL: ${MCP_DB_URL:-postgresql://helpdesk_mcp_ro:change_me_mcp_ro_pw@postgres:5432/employee_support_db}
+      MCP_IDENTITY_SECRET: ${MCP_IDENTITY_SECRET:-dev-mcp-secret-change-in-production-min-32-chars-diff}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8100/health')"]
+      interval: 8s
+      timeout: 5s
+      retries: 12
+    networks:
+      - internal
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    container_name: helpdesk_v2_backend
+    env_file:
+      - .env
+    environment:
+      APP_DB_URL: ${APP_DB_URL:-postgresql://helpdesk_app:change_me_app_pw@postgres:5432/employee_support_db}
+      CHECKPOINT_DB_URL: ${CHECKPOINT_DB_URL:-postgresql://helpdesk_app:change_me_app_pw@postgres:5432/employee_support_db}
+      MCP_SERVER_URL: ${MCP_SERVER_URL:-http://mcp-server:8100/mcp}
+      QDRANT_URL: ${QDRANT_URL:-http://qdrant:6333}
+      LANGSMITH_TRACING: ${LANGSMITH_TRACING:-false}
+      LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
+      LANGSMITH_PROJECT: ${LANGSMITH_PROJECT:-hr-it-helpdesk-agent}
+      LANGSMITH_ENDPOINT: ${LANGSMITH_ENDPOINT:-https://api.smith.langchain.com}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${BACKEND_PORT:-8001}:8000"
+    volumes:
+      - ./documents:/app/documents:ro
+      - whisper_cache:/home/appuser/.cache
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+      mcp-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks:
+      - internal
+      - public
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+    container_name: helpdesk_v2_frontend
+    ports:
+      - "${FRONTEND_PORT:-8501}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - public
+    restart: unless-stopped
+
+volumes:
+  pg_data:
+  qdrant_data:
+  ollama_data:
+  whisper_cache:
+
+networks:
+  internal:
+    internal: true
+  public:

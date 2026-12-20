@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Ally – the friendly HR and IT helpdesk robot</title>
+<meta name="claude:search" content="A bold, light lavender marketing site for Ally, a friendly 3D robot that answers HR and IT questions. Giant black headlines, a glossy white robot with a black visor and green eyes, pink and mint accents, scroll-driven zoom, horizontal showcase, plus login and sign up pages.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eeeef4;--ink:#0b0b10;--ink2:#5d5d6b;--pink:#e5389e;--mint:#5df5a8;--pur:#8b5cf6;--w:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter Tight',system-ui,sans-serif;overflow-x:hidden;line-height:1.35}
+a{color:inherit;text-decoration:none}:focus-visible{outline:3px solid var(--pur);outline-offset:3px}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.view{display:none}.view.on{display:block}
+nav{position:fixed;z-index:9;top:calc(14px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,2.4vw)}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:21px;letter-spacing:-.03em}.logo i{width:26px;height:26px;border-radius:8px;background:var(--pink);display:block;transform:rotate(12deg)}
+.pill{display:flex;gap:4px;padding:6px;background:var(--w);border-radius:999px;box-shadow:0 6px 30px rgba(20,20,60,.07)}
+.pill a{padding:9px 16px;border-radius:999px;font-size:14px;font-weight:500;color:var(--ink2);cursor:pointer}.pill a.on,.pill a:hover{background:#c9ffe4;color:var(--ink)}
+.right{display:flex;gap:18px;align-items:center;font-weight:500;font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:12px;padding:13px 22px;border-radius:14px;background:var(--pink);color:#fff;font-weight:600;font-size:15px;border:0;cursor:pointer;font-family:inherit;transition:transform .35s cubic-bezier(.2,.8,.2,1)}.btn:hover{transform:translateY(-3px) rotate(-1deg)}
+.btn.big{padding:10px 10px 10px 26px;border-radius:20px;font-size:18px}.btn.big b{width:48px;height:48px;border-radius:14px;background:#fff;color:var(--ink);display:grid;place-items:center;font-size:20px}
+.btn.dk{background:var(--ink)}.btn.gh{background:#fff;color:var(--ink)}
+h1,h2{margin:0;font-weight:800;letter-spacing:-.05em;line-height:.84}
+.ln{display:block;overflow:hidden;padding-bottom:.06em}.ln i{display:block;font-style:normal;transform:translateY(108%);transition:transform 1.1s cubic-bezier(.16,1,.3,1) var(--d,0s)}.ln.in i{transform:none}
+.hero{position:relative;min-height:100vh;overflow:hidden;padding:12vh max(18px,2.4vw) 0}
+.t1{font-size:clamp(62px,13.4vw,230px)}.t2{position:absolute;right:max(18px,2.4vw);bottom:3vh;text-align:right;font-size:clamp(56px,11.6vw,200px)}
+.mk{font-size:14px;position:absolute;left:max(18px,2.4vw);top:19vh}
+.stats{position:absolute;z-index:3;right:max(18px,2.4vw);top:15vh;text-align:right}.stats b{display:block;font-size:clamp(30px,3.2vw,48px);letter-spacing:-.04em;line-height:1}.stats span{color:var(--ink2);font-size:15px;display:block;margin-bottom:26px}
+.av{display:flex;justify-content:flex-end;margin-bottom:8px}.av i{width:36px;height:36px;border-radius:50%;border:3px solid var(--bg);margin-left:-9px}
+.sub{position:absolute;z-index:3;left:max(18px,2.4vw);bottom:3vh;max-width:380px}.sub p{font-size:21px;font-weight:500;margin:0 0 4px;letter-spacing:-.02em}.sub small{display:block;color:var(--ink2);font-size:19px;margin-bottom:34px}
+.tick{position:absolute;left:0;right:0;top:55vh;background:#fff;height:66px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+.tick div{display:flex;animation:mq 24s linear infinite;gap:26px;padding-right:26px;font-size:17px;font-weight:600;color:var(--ink2)}.tick em{font-style:normal;color:var(--ink)}.tick u{color:var(--mint);text-decoration:none}
+@keyframes mq{to{transform:translateX(-50%)}}
+section{position:relative;z-index:2}
+.rev{min-height:130vh;padding:22vh max(18px,2.4vw) 10vh;display:flex;justify-content:flex-end}
+.rev p{max-width:min(720px,100%);font-size:clamp(32px,4.6vw,68px);font-weight:800;letter-spacing:-.045em;line-height:.98;margin:0}.w{opacity:.13}
+.tall{position:relative}.pin{position:sticky;top:0;height:100vh;overflow:hidden}
+.zoom{height:340vh}.zoom .pin>h2{position:absolute;z-index:3;left:0;right:0;top:11vh;text-align:center;font-size:clamp(50px,9vw,150px)}
+.dk{position:absolute;inset:0;background:var(--ink);color:#fff;clip-path:circle(0% at 50% 48%);display:flex;flex-direction:column;justify-content:center;padding:0 max(18px,6vw);gap:5vh;z-index:4}
+.dk h2{font-size:clamp(40px,7vw,112px);max-width:1100px}.dk h2 span{color:var(--mint)}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:1100px}.cols div{border-top:2px solid rgba(255,255,255,.25);padding-top:14px;font-size:17px;color:#b9b9c8}.cols b{display:block;color:#fff;font-size:22px;margin-bottom:4px}
+.hs{height:520vh}.track{display:flex;gap:26px;padding:0 8vw;position:absolute;top:0;bottom:0;align-items:center;will-change:transform}
+.hs .ttl{flex:none;width:min(40vw,460px);font-size:clamp(46px,7vw,110px)}
+.card{flex:none;width:min(64vw,760px);height:68vh;border-radius:38px;padding:36px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;position:relative}
+.card h3{margin:0;font-size:clamp(34px,4.4vw,64px);letter-spacing:-.045em;line-height:.9;font-weight:800}.card p{margin:10px 0 0;font-size:18px;max-width:380px;opacity:.75}
+.c1{background:var(--pink);color:#fff}.c2{background:var(--mint)}.c3{background:var(--pur);color:#fff}.c4{background:#fff}.c5{background:var(--ink);color:#fff}
+.bub{align-self:flex-start;background:#fff;color:var(--ink);padding:14px 18px;border-radius:20px 20px 20px 6px;font-weight:500;max-width:360px}.bub.me{align-self:flex-end;background:rgba(0,0,0,.25);color:#fff;border-radius:20px 20px 6px 20px}
+.num{font-size:clamp(110px,17vw,230px);font-weight:800;letter-spacing:-.07em;line-height:.8}
+.bars{display:flex;gap:7px;align-items:center;height:110px}.bars i{flex:1;background:#fff;border-radius:9px;animation:bb 1.3s ease-in-out infinite alternate;height:30%}
+@keyframes bb{to{height:100%}}
+.lay{display:grid;gap:8px}.lay div{padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.09);font-weight:500;transform:translateX(calc(var(--i)*14px))}
+.fin{min-height:120vh;overflow:hidden;display:grid;place-items:center;text-align:center;padding:14vh 18px}
+.fin h2{font-size:clamp(48px,9vw,150px);position:relative;z-index:3}.fin .row{display:flex;gap:12px;justify-content:center;margin-top:34px;position:relative;z-index:3;flex-wrap:wrap}
+.fl{position:absolute;border-radius:50%;z-index:1}.fp{position:absolute;z-index:4;background:#fff;padding:12px 20px;border-radius:999px;font-weight:600;box-shadow:0 14px 40px rgba(20,20,60,.12)}
+footer{position:relative;z-index:2;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:26px max(18px,2.4vw);color:var(--ink2);font-size:14px;background:var(--bg)}
+.auth{min-height:100vh;display:grid;grid-template-columns:minmax(320px,470px) 1fr;align-items:center;padding:90px max(18px,5vw) 40px;gap:4vw;position:relative}
+.auth .big{position:absolute;right:max(18px,2.4vw);top:16vh;font-size:clamp(70px,15vw,250px);text-align:right}
+.form{position:relative;z-index:3;background:#fff;border-radius:30px;padding:36px;box-shadow:0 30px 80px rgba(40,30,100,.12)}
+.form h1{font-size:46px;margin-bottom:8px;line-height:.95}.form>p{margin:0 0 24px;color:var(--ink2)}
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+input{width:100%;padding:15px 18px;border-radius:16px;border:1.5px solid #e0e0ea;background:#f7f7fb;font:500 16px inherit;font-family:inherit;transition:border-color .2s,box-shadow .2s}input:focus{outline:0;border-color:var(--pur);box-shadow:0 0 0 4px rgba(139,92,246,.15);background:#fff}
+.form .btn{width:100%;justify-content:center;margin-top:22px;padding:16px}.alt{text-align:center;margin-top:18px;font-size:14px;color:var(--ink2)}.alt a{color:var(--pink);font-weight:600}
+.or{display:flex;align-items:center;gap:12px;color:var(--ink2);font-size:13px;margin:18px 0 0}.or::before,.or::after{content:"";flex:1;height:1px;background:#e0e0ea}
+.wel{min-height:100vh;display:grid;place-items:center;text-align:center;padding:0 18px}.wel h1{font-size:clamp(54px,11vw,180px);position:relative;z-index:0}.wel div{position:absolute;bottom:9vh;z-index:3;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+@media(max-width:900px){.pill{display:none}.auth{grid-template-columns:1fr;align-content:end;padding-top:46vh}.tick{top:48vh}.stats{display:none}.t2{bottom:12vh}.card{width:82vw}.cols{grid-template-columns:1fr}.hs .ttl{width:70vw}.sub p{font-size:18px}.sub small{font-size:16px;margin-bottom:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ln i{transform:none}}
+</style></head><body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<nav><a class="logo" href="#/"><i></i>Ally</a>
+<div class="pill"><a data-go="top" class="on">Home</a><a data-go="hs">Features</a><a data-go="zoom">Security</a><a data-go="fin">Support</a></div>
+<div class="right"><a href="#/login">Login</a><a class="btn" href="#/signup">Sign Up</a></div></nav>
+
+<div class="view" id="v-home"><div id="top"></div>
+<header class="hero" data-r="0,-.1,.98,0">
+ <span class="mk">(01)</span>
+ <h1 class="t1" data-sp="-.12"><span class="ln" style="--d:.05s"><i>FRIENDLY</i></span><span class="ln" style="--d:.2s"><i>HR &amp; IT</i></span></h1>
+ <h1 class="t2" data-sp=".1"><span class="ln" style="--d:.4s"><i>HELPDESK</i></span><span class="ln" style="--d:.55s"><i>ASSISTANT</i></span></h1>
+ <div class="stats"><div class="av"><i style="background:#f5a97f"></i><i style="background:#7a5af5"></i><i style="background:#3bc9b3"></i></div><b>18,732</b><span>employees helped</span><b>3,256,789</b><span>questions answered</span></div>
+ <div class="tick"><div><span>3,256,789</span><u>//</u><span>ANSWERS CITED <em>100%</em></span><u>//</u><span>LEAVE CHECKS</span><u>//</u><span>VPN FIXES <em>18,732</em></span><u>//</u><span>PASSWORD RESETS</span><u>//</u><span>3,256,789</span><u>//</u><span>ANSWERS CITED <em>100%</em></span><u>//</u><span>LEAVE CHECKS</span><u>//</u><span>VPN FIXES <em>18,732</em></span><u>//</u><span>PASSWORD RESETS</span><u>//</u></div></div>
+ <div class="sub"><p>Friendly HR and IT support that answers from your policies while your team rests.</p><small>Always cites its source.</small><a class="btn big" href="#/signup">Automate support <b>→</b></a></div>
+</header>
+
+<section class="rev" data-r="-3.2,-.1,.78,.7"><p id="rv">Employees ask. Ally reads your policies, checks only their own record, and answers with the page it used. No queue, no guessing, no leaked data.</p></section>
+
+<section class="tall zoom" id="zoom" data-r="0,0,1,0"><div class="pin"><h2><span class="ln"><i>LOOK CLOSER.</i></span></h2>
+ <div class="dk" id="dk"><h2>Behind the visor, <span>a careful agent.</span></h2><div class="cols"><div><b>It screens first</b>Prompt tricks and off-topic asks stop at the door.</div><div><b>It reads your files</b>Every policy answer names the document and page.</div><div><b>It stays in your lane</b>Only your own leave and tickets, read-only.</div></div></div></div></section>
+
+<section class="tall hs" id="hs" data-r="0,0,0,0"><div class="pin"><div class="track" id="tr">
+ <h2 class="ttl"><span class="ln"><i>WHAT</i></span><span class="ln"><i>ALLY</i></span><span class="ln"><i>DOES</i></span></h2>
+ <div class="card c1"><div><h3>Policy answers</h3><p>Leave, remote work, benefits. With the source.</p></div><div class="bub me">Can I carry leave over?</div><div class="bub">Up to 5 days. Leave Policy, p.2 §3.1</div></div>
+ <div class="card c2"><div><h3>Your leave, instantly</h3><p>Pulled live from your own record.</p></div><div class="num">14<span style="font-size:.2em;letter-spacing:0"> of 24 days</span></div></div>
+ <div class="card c3"><div><h3>Say it out loud</h3><p>Voice in, voice out, same safety checks.</p></div><div class="bars"><i></i><i style="animation-delay:-.2s"></i><i style="animation-delay:-.5s"></i><i style="animation-delay:-.8s"></i><i style="animation-delay:-.3s"></i><i style="animation-delay:-.6s"></i><i style="animation-delay:-.1s"></i><i style="animation-delay:-.9s"></i></div></div>
+ <div class="card c4"><div><h3>Tickets you confirm</h3><p>Ally drafts it. You press yes.</p></div><div class="bub" style="background:#eeeef4">Laptop not connecting to Wi-Fi<br><b>Create IT ticket?</b></div><a class="btn" href="#/signup" style="align-self:flex-start">Yes, create it</a></div>
+ <div class="card c5"><div><h3>Locked down</h3><p>Five checks between a message and your data.</p></div><div class="lay"><div style="--i:0">Input screening</div><div style="--i:1">Topic check</div><div style="--i:2">Sign-in scope</div><div style="--i:3">Read-only database</div><div style="--i:4">Redacted output</div></div></div>
+</div></div></section>
+
+<section class="fin" id="fin" data-r="3.1,.1,.8,-.5">
+ <div class="fl" data-sp=".12" style="width:46vw;height:46vw;background:#ffd5ec;left:-14vw;top:8vh;filter:blur(30px)"></div>
+ <div class="fl" data-sp="-.1" style="width:34vw;height:34vw;background:#c9ffe4;right:-8vw;bottom:2vh;filter:blur(24px)"></div>
+ <div class="fl" data-sp=".2" style="width:16vw;height:16vw;background:var(--pur);opacity:.9;left:16vw;bottom:10vh"></div>
+ <div class="fp" data-sp=".25" style="left:8vw;top:24vh">Leave Policy · p.2</div><div class="fp" data-sp="-.2" style="right:9vw;top:20vh">14 days left</div><div class="fp" data-sp=".32" style="left:14vw;bottom:14vh">Blocked ✓</div>
+ <div><h2><span class="ln"><i>YOUR TEAM’S</i></span><span class="ln" style="--d:.15s"><i>NEW FAVOURITE</i></span><span class="ln" style="--d:.3s"><i>COWORKER.</i></span></h2><div class="row"><a class="btn big" href="#/signup">Start free <b>→</b></a><a class="btn gh big" href="#/login" style="padding-right:26px">Login</a></div></div>
+</section>
+<footer><span>Ally · HR and IT help for Northwind</span><span>Answers cite sources. Check important decisions with HR.</span></footer></div>
+
+<div class="view" id="v-login"><main class="auth" data-r="2.9,-.15,.85,-.45"><h1 class="big" aria-hidden="true"><span class="ln"><i>HELLO</i></span><span class="ln"><i>AGAIN.</i></span></h1>
+<form class="form" data-next="1"><h1>Login</h1><p>Welcome back. Ally’s been waiting.</p>
+<button type="button" class="btn dk gh" style="background:var(--ink);color:#fff;margin:0">Continue with company SSO</button><div class="or">or with email</div>
+<label for="le">Work email</label><input id="le" type="email" placeholder="priya@northwind.com" required autocomplete="email">
+<label for="lp">Password</label><input id="lp" type="password" placeholder="••••••••" required autocomplete="current-password">
+<button class="btn" type="submit">Login</button><div class="alt">New here? <a href="#/signup">Create an account</a></div></form></main></div>
+
+<div class="view" id="v-signup"><main class="auth" data-r="2.9,-.15,.85,-.45"><h1 class="big" aria-hidden="true"><span class="ln"><i>LET’S</i></span><span class="ln"><i>BEGIN.</i></span></h1>
+<form class="form" data-next="1"><h1>Sign up</h1><p>Free for your whole team. No credit card.</p>
+<label for="sn">Full name</label><input id="sn" placeholder="Priya Sharma" required autocomplete="name">
+<label for="se">Work email</label><input id="se" type="email" placeholder="priya@northwind.com" required autocomplete="email">
+<label for="sp">Password</label><input id="sp" type="password" placeholder="At least 8 characters" required minlength="8" autocomplete="new-password">
+<button class="btn" type="submit">Create account</button><div class="alt">Already have one? <a href="#/login">Login</a></div></form></main></div>
+
+<div class="view" id="v-welcome"><main class="wel" data-r="0,.35,.95,0"><h1><span class="ln"><i>WELCOME,</i></span><span class="ln" style="--d:.15s"><i id="wn">FRIEND.</i></span></h1><div><a class="btn big" href="#/">Open the assistant <b>→</b></a><a class="btn gh big" href="#/" style="padding-right:26px">Back home</a></div></main></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,view='home',t0=performance.now(),mx=0,my=0,shy=0,cheer=0,sy=0;
+var cv=document.getElementById('gl'),ren,scene,cam,bot,head,eyes,armR,gl=true;
+try{
+ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;ren.outputEncoding=THREE.sRGBEncoding;
+scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(35,1,.1,60);cam.position.z=10;
+var es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(20,24,16),new THREE.MeshBasicMaterial({color:0xb9b8e8,side:THREE.BackSide})));
+[[0,9,2,14,.4,6,5],[-10,2,4,.5,8,8,3],[10,-1,5,.5,9,6,3],[0,-8,0,12,.3,8,1.4]].forEach(function(a){var m=new THREE.MeshBasicMaterial({color:0xffffff});m.color.setScalar(a[6]);var b=new THREE.Mesh(new THREE.BoxGeometry(a[3],a[4],a[5]),m);b.position.set(a[0],a[1],a[2]);es.add(b)});
+var pm=new THREE.PMREMGenerator(ren);scene.environment=pm.fromScene(es,.02).texture;
+var d=new THREE.DirectionalLight(0xffffff,.9);d.position.set(3,5,6);scene.add(d);
+function P(c,r,e){return new THREE.MeshPhysicalMaterial({color:c,roughness:r,clearcoat:1,clearcoatRoughness:.05,emissive:e||0,emissiveIntensity:.5})}
+var W=P(0xf3f4ff,.16),K=P(0x07070b,.08),M=P(0xe5389e,.22),PU=P(0x8b5cf6,.04,0x4c1d95),GL=new THREE.MeshPhysicalMaterial({color:0xd6ccff,roughness:.04,transparent:true,opacity:.2,clearcoat:1}),
+G=new THREE.MeshBasicMaterial({color:0x3dff9a,toneMapped:false}),ST=new THREE.MeshStandardMaterial({color:0xbfbfd0,metalness:.9,roughness:.25}),S=new THREE.SphereGeometry(1,48,32);
+function m(g,mt,x,y,z,a,b,c){var o=new THREE.Mesh(g,mt);o.position.set(x||0,y||0,z||0);o.scale.set(a||1,b||a||1,c||a||1);return o}
+function T(R,r,s){return new THREE.TorusGeometry(R,r,16,s||48)}
+bot=new THREE.Group();head=new THREE.Group();bot.add(head);
+head.add(m(S,W,0,0,0,1));head.add(m(S,GL,0,0,0,1.08));head.add(m(S,K,0,.06,.72,.76,.62,.33));
+eyes=new THREE.Group();eyes.position.set(0,.1,1.03);head.add(eyes);[-1,1].forEach(function(s){eyes.add(m(S,G,s*.29,0,0,.1,.2,.05))});
+var sm=m(new THREE.TorusGeometry(.15,.018,8,24,Math.PI),G,0,-.14,1.04);sm.rotation.z=Math.PI;head.add(sm);
+head.add(m(new THREE.CylinderGeometry(.05,.05,.55,12),ST,0,1.25,0));head.add(m(new THREE.CylinderGeometry(.3,.4,.1,32),M,0,.99,0));head.add(m(new THREE.CylinderGeometry(.2,.3,.1,32),M,0,1.08,0));head.add(m(S,PU,0,1.62,0,.21));
+[-1,1].forEach(function(s){var g=new THREE.Group();g.position.set(s*1.02,0,0);g.rotation.y=s*Math.PI/2;var c=m(new THREE.CylinderGeometry(.3,.3,.14,32),K);c.rotation.x=Math.PI/2;g.add(c);g.add(m(T(.3,.05),M,0,0,.07));g.add(m(T(.2,.02),G,0,0,.08));head.add(g)});
+head.add(m(new THREE.CylinderGeometry(.66,.5,.24,48),K,0,-.86,0));var t1=m(T(.52,.085),M,0,-1.02,0);t1.rotation.x=Math.PI/2;head.add(t1);var t2=m(T(.36,.04),G,0,-1.1,0);t2.rotation.x=Math.PI/2;head.add(t2);var t3=m(T(.25,.05),M,0,-1.1,0);t3.rotation.x=Math.PI/2;head.add(t3);
+[-.11,0,.11].forEach(function(x){head.add(m(S,G,x,-.8,.63,.03))});
+function hand(s,up){var h=new THREE.Group();h.add(m(S,K,0,0,0,.2,.22,.17));if(up){h.add(m(S,K,0,.3,.02,.075,.17,.075));[-.1,0,.1].forEach(function(y){h.add(m(S,K,.13*s,y,.08,.12,.07,.07))})}else{[-.13,-.045,.045,.13].forEach(function(y,i){var f=m(S,K,s*.24,y*1.2,0,.17,.05,.05);f.rotation.z=s*(i-1.5)*-.12;h.add(f)});h.add(m(S,K,s*.04,.24,.04,.06,.14,.06))}return h}
+function arm(s,up){var a=new THREE.Group();a.position.set(s*1.1,-.2,.05);var i=new THREE.Group();a.add(i);i.add(m(S,W,s*.35,0,0,.4,.27,.27));var c=m(T(.25,.065),M,s*.76,0,0);c.rotation.y=Math.PI/2;i.add(c);var h=hand(s,up);h.position.x=s*1.0;i.add(h);bot.add(a);return i}
+var armL=arm(-1,false);armR=arm(1,true);armL.rotation.z=.35;armR.rotation.z=.85;armL.userData.b=.35;armR.userData.b=.85;bot.userData.L=armL;
+scene.add(bot);
+}catch(e){gl=false;cv.style.display='none'}
+function size(){if(!gl)return;ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
+addEventListener('pointermove',function(e){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+function clamp(v){return Math.min(1,Math.max(0,v))}
+function pr(el){var r=el.getBoundingClientRect();return clamp(-r.top/(r.height-innerHeight))}
+var st={x:0,y:0,s:.01,r:0},cx=0,cy=0,words=[],rvp=document.getElementById('rv');
+rvp.innerHTML=rvp.textContent.split(' ').map(function(w){return '<span class="w">'+w+'</span> '}).join('');words=[].slice.call(rvp.querySelectorAll('.w'));
+var dk=document.getElementById('dk'),tr=document.getElementById('tr'),hs=document.getElementById('hs'),zm=document.getElementById('zoom'),rev=document.querySelector('.rev');
+function active(v){var el=[].slice.call(v.querySelectorAll('[data-r]')),mid=innerHeight/2,b=el[0];for(var i=0;i<el.length;i++){var r=el[i].getBoundingClientRect();if(r.top<=mid&&r.bottom>mid){b=el[i];break}}return b}
+function frame(now){
+ var t=(now-t0)/1000,v=document.getElementById('v-'+view),a=active(v),dd=a.dataset.r.split(',').map(Number),mob=innerWidth<900,f=RM?1:.075;
+ sy+=(scrollY-sy)*(RM?1:.1);
+ var tx=dd[0]*(mob?.2:1),ty=dd[1]+(mob&&view!=='home'?1.1:0),ts=dd[2]*(mob?.75:1),trr=dd[3];
+ if(view==='home'){
+  if(a===zm){var p=pr(zm);ts=.95+p*p*9;ty=-.2*ts;tx=0;trr=0;var q=clamp((p-.5)/.5);dk.style.clipPath='circle('+(q*q*150)+'% at 50% 48%)'}
+  if(a===hs)ts=.001;
+  var rp=clamp((innerHeight*.8-rev.getBoundingClientRect().top)/(rev.offsetHeight*.7)),n=words.length;words.forEach(function(w,i){w.style.opacity=.13+.87*clamp(rp*(n+5)-i-2)});
+  var tw=tr.scrollWidth-innerWidth+innerWidth*.08;tr.style.transform='translate3d('+(-pr(hs)*tw)+'px,0,0)';
+  [].forEach.call(v.querySelectorAll('[data-sp]'),function(e){var r=e.parentElement.getBoundingClientRect();e.style.transform='translate3d(0,'+((r.top+r.height/2-innerHeight/2)*parseFloat(e.dataset.sp)).toFixed(1)+'px,0)'})}
+ st.x+=(tx-st.x)*f;st.y+=(ty-st.y)*f;st.s+=(ts-st.s)*f;st.r+=(trr-st.r)*f;
+ if(gl){var k=clamp(t/1.7),ib=RM?1:1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2);
+  cx+=(mx-cx)*.06;cy+=(my-cy)*.06;
+  bot.position.set(st.x,st.y+Math.sin(t*1.5)*.09,0);bot.scale.setScalar(Math.max(.001,st.s*ib));
+  bot.rotation.y=st.r+(RM?0:(1-k)*6.28)+Math.sin(sy*.003)*.3+cx*.5;bot.rotation.z=Math.sin(t*1.1)*.03;
+  head.rotation.y=cx*.5;head.rotation.x=cy*.35+shy*.12;
+  var bl=(t%4.3<.13)?.1:1;eyes.scale.y+=((shy?.07:bl)-eyes.scale.y)*.35;
+  var l=bot.userData.L;armR.rotation.z=.85+Math.sin(t*2.2)*.08+cheer*.5;l.rotation.z=.35+Math.sin(t*1.7+1)*.05+cheer*(1.1-.35)+shy*.9;
+  ren.render(scene,cam)}
+ requestAnimationFrame(frame)}requestAnimationFrame(frame);
+/* reveal lines */
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('in')})},{threshold:.2});document.querySelectorAll('.ln').forEach(function(l){io.observe(l)});
+/* router */
+function route(){var h=location.hash.replace('#/','').split('?')[0]||'home';if(!document.getElementById('v-'+h))h='home';view=h;document.querySelectorAll('.view').forEach(function(e){e.classList.toggle('on',e.id==='v-'+h)});cheer=h==='welcome'?1:0;scrollTo(0,0);sy=0;document.querySelector('.pill').style.visibility=h==='home'?'':'hidden'}
+addEventListener('hashchange',route);route();
+document.addEventListener('click',function(e){var a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();var go=function(){var el=document.getElementById(a.dataset.go);if(el)scrollTo({top:el.getBoundingClientRect().top+scrollY,behavior:RM?'auto':'smooth'})};if(view!=='home'){location.hash='#/';setTimeout(go,150)}else go()});
+document.addEventListener('focusin',function(e){shy=e.target.type==='password'?1:0});document.addEventListener('focusout',function(){shy=0});
+document.querySelectorAll('form').forEach(function(f){f.addEventListener('submit',function(e){e.preventDefault();var n=(f.querySelector('input[autocomplete=name]')||f.querySelector('input[type=email]')).value.split(/[ @]/)[0];document.getElementById('wn').textContent=(n||'FRIEND').toUpperCase()+'.';location.hash='#/welcome'})});
+})();
+</script></body></html>

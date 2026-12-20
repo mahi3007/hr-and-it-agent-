@@ -1,0 +1,8 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "hr_it_helpdesk": "./app/agent/studio.py:graph"
+  },
+  "env": ".env",
+  "python_version": "3.11"
+}
