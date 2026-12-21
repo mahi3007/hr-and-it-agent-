@@ -77,6 +77,7 @@ class Settings(BaseSettings):
     # Voice
     speech_provider: Literal["local", "openai"] = "local"
     local_whisper_model: str = "tiny"
+    local_tts_voice: str = "en-US-AriaNeural"
     stt_model: str = "whisper-1"
     tts_model: str = "tts-1"
     tts_voice: str = "alloy"

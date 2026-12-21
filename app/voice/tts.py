@@ -15,8 +15,12 @@ def prepare_text_for_speech(text: str) -> str:
     """Strip citation markers, markdown symbols, and long UUIDs before speaking."""
     cleaned = _CITATION_TAG_RE.sub("", text)
     cleaned = _LONG_UUID_RE.sub("your ticket reference", cleaned)
-    cleaned = _MARKDOWN_RE.sub("", cleaned)
     cleaned = re.sub(r"https?://\S+", "the linked page", cleaned)
+    cleaned = _MARKDOWN_RE.sub("", cleaned)
+    cleaned = re.sub(r"\n+\s*[-•]\s*", ". ", cleaned)
+    cleaned = re.sub(r"\n+", ". ", cleaned)
+    cleaned = re.sub(r"\s*([.,!?;:])\s*", r"\1 ", cleaned)
+    cleaned = re.sub(r"\.\s*\.", ".", cleaned)
     cleaned = re.sub(r"\s+", " ", cleaned).strip()
     return cleaned[:1500]
 

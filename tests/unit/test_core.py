@@ -182,7 +182,21 @@ def test_typo_normalization_and_ticket_clarification():
 
 
 def test_prepare_text_for_speech_strips_markers():
-    cleaned = prepare_text_for_speech("You get 24 days [S1] **annual leave**. Ticket 12345678-1234-1234-1234-1234567890ab.")
+    cleaned = prepare_text_for_speech(
+        "You get 24 days [S1] **annual leave**.\n- Sick leave: 12 days\n- Ticket 12345678-1234-1234-1234-1234567890ab."
+    )
     assert "[S1]" not in cleaned
     assert "**" not in cleaned
     assert "12345678-1234" not in cleaned
+    assert "\n" not in cleaned
+    assert "annual leave. Sick leave: 12 days" in cleaned
+
+
+def test_local_speech_adapter_resolves_neural_voice():
+    from app.adapters.speech_adapter import LocalSpeechAdapter
+
+    adapter = LocalSpeechAdapter(tts_voice="en-IN-NeerjaNeural")
+    assert adapter._resolve_neural_voice(None) == "en-IN-NeerjaNeural"
+    assert adapter._resolve_neural_voice("en-us") == "en-US-AriaNeural"
+    assert adapter._resolve_neural_voice("en-US-GuyNeural") == "en-US-GuyNeural"
+    assert adapter._resolve_neural_voice("invalid_voice") == "en-IN-NeerjaNeural"

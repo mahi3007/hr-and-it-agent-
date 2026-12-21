@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import asyncio
 import io
+import logging
 import os
+import re
 import subprocess
 import tempfile
 import threading
@@ -13,6 +15,16 @@ from pathlib import Path
 import httpx
 
 from app.ports import TranscriptionResult
+
+logger = logging.getLogger(__name__)
+
+_NEURAL_VOICE_RE = re.compile(r"^[a-z]{2}-[A-Z]{2}-[A-Za-z]+Neural$")
+_SHORT_VOICE_MAP = {
+    "en": "en-US-AriaNeural",
+    "en-us": "en-US-AriaNeural",
+    "en-gb": "en-GB-SoniaNeural",
+    "en-in": "en-IN-NeerjaNeural",
+}
 
 
 def _validate_audio_magic(data: bytes, filename: str) -> str:
@@ -33,10 +45,11 @@ def _validate_audio_magic(data: bytes, filename: str) -> str:
 
 
 class LocalSpeechAdapter:
-    """100% offline Docker voice adapter: faster-whisper (STT) + espeak-ng/ffmpeg (TTS)."""
+    """Docker voice adapter: faster-whisper (STT) + neural edge-tts with loudnorm espeak-ng offline fallback."""
 
-    def __init__(self, whisper_model: str = "tiny") -> None:
+    def __init__(self, whisper_model: str = "tiny", tts_voice: str = "en-US-AriaNeural") -> None:
         self._whisper_model_name = whisper_model
+        self._tts_voice = tts_voice if _NEURAL_VOICE_RE.match(tts_voice or "") else "en-US-AriaNeural"
         self._model = None
         self._lock = threading.Lock()
 
@@ -76,26 +89,67 @@ class LocalSpeechAdapter:
             except OSError:
                 pass
 
+    def _resolve_neural_voice(self, voice: str | None) -> str:
+        if voice and _NEURAL_VOICE_RE.match(voice):
+            return voice
+        if voice and voice.lower() in _SHORT_VOICE_MAP:
+            return _SHORT_VOICE_MAP[voice.lower()]
+        return self._tts_voice
+
     async def synthesize(self, text: str, voice: str | None = None) -> bytes:
-        return await asyncio.to_thread(self._synthesize_sync, text, voice or "en")
+        neural_voice = self._resolve_neural_voice(voice)
+        try:
+            audio = await asyncio.wait_for(self._edge_synthesize(text, neural_voice), timeout=20.0)
+            if audio:
+                return audio
+        except Exception as exc:
+            logger.warning("edge_tts_failed_using_espeak_fallback: %s", exc)
+        return await asyncio.to_thread(self._synthesize_sync, text, voice or "en-us")
+
+    @staticmethod
+    async def _edge_synthesize(text: str, voice: str) -> bytes:
+        import edge_tts
+
+        communicate = edge_tts.Communicate(text, voice=voice, rate="+0%", volume="+0%")
+        chunks: list[bytes] = []
+        async for chunk in communicate.stream():
+            if chunk.get("type") == "audio":
+                data = chunk.get("data")
+                if data:
+                    chunks.append(data)
+        return b"".join(chunks)
 
     @staticmethod
     def _synthesize_sync(text: str, voice: str) -> bytes:
-        safe_voice = voice if voice in {"en", "en-us", "en-gb", "en-in"} else "en-us"
+        safe_voice = voice.lower() if voice and voice.lower() in {"en", "en-us", "en-gb", "en-in"} else "en-us"
         with tempfile.TemporaryDirectory() as td:
             wav_path = os.path.join(td, "speech.wav")
             mp3_path = os.path.join(td, "speech.mp3")
-            # espeak-ng synthesizes speech offline into WAV
+            # Slightly slower, louder espeak-ng fallback when offline
             subprocess.run(
-                ["espeak-ng", "-v", safe_voice, "-s", "160", "-w", wav_path, text],
+                ["espeak-ng", "-v", safe_voice, "-s", "145", "-a", "180", "-p", "52", "-w", wav_path, text],
                 check=True,
                 capture_output=True,
                 timeout=30,
             )
-            # Try encoding to MP3 with ffmpeg; fall back to WAV if ffmpeg unavailable
+            # Filter and loudness-normalize into clean 96 kbps MP3
             try:
                 subprocess.run(
-                    ["ffmpeg", "-y", "-i", wav_path, "-codec:a", "libmp3lame", "-qscale:a", "4", mp3_path],
+                    [
+                        "ffmpeg",
+                        "-y",
+                        "-i",
+                        wav_path,
+                        "-af",
+                        "highpass=f=80,lowpass=f=8000,loudnorm=I=-16:TP=-1.5:LRA=11",
+                        "-ar",
+                        "24000",
+                        "-codec:a",
+                        "libmp3lame",
+                        "-b:a",
+                        "96k",
+                        mp3_path,
+                    ],
                     check=True,
                     capture_output=True,
                     timeout=30,
@@ -106,12 +160,19 @@ class LocalSpeechAdapter:
 
 
 class GeminiSpeechAdapter:
-    """Fast native Gemini Audio STT (~1s, accurate on HR/IT terms & accents) + local offline MP3 TTS."""
+    """Fast native Gemini Audio STT (~1s, accurate on HR/IT terms & accents) + clear neural MP3 TTS."""
 
-    def __init__(self, *, api_key: str, model: str = "gemini-3.5-flash-lite", fallback_whisper_model: str = "tiny") -> None:
+    def __init__(
+        self,
+        *,
+        api_key: str,
+        model: str = "gemini-3.5-flash-lite",
+        fallback_whisper_model: str = "tiny",
+        tts_voice: str = "en-US-AriaNeural",
+    ) -> None:
         self._api_key = api_key
         self._model = model
-        self._local = LocalSpeechAdapter(whisper_model=fallback_whisper_model)
+        self._local = LocalSpeechAdapter(whisper_model=fallback_whisper_model, tts_voice=tts_voice)
 
     async def transcribe(self, audio_bytes: bytes, filename: str, content_type: str) -> TranscriptionResult:
         suffix = _validate_audio_magic(audio_bytes, filename)

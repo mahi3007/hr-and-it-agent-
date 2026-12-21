@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Mic, Play, Square, Ticket, Volume2, VolumeX, X } from 'lucide-react';
+import { Mic, Pause, Play, Square, Ticket, Volume2, VolumeX, X } from 'lucide-react';
 import { WorkspaceLayout } from '../../components/WorkspaceLayout';
 import { useAuth } from '../../context/AuthContext';
 import { api, TicketDraft } from '../../lib/api';
@@ -25,6 +25,7 @@ export const VoicePage: React.FC = () => {
   const [transcript, setTranscript] = useState('');
   const [sttInfo, setSttInfo] = useState<string>('Tap the orb and speak your HR or IT question');
   const [muted, setMuted] = useState(false);
+  const [playingTurnId, setPlayingTurnId] = useState<string | null>(null);
   const [seconds, setSeconds] = useState(0);
   const [pendingDraft, setPendingDraft] = useState<TicketDraft | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -45,18 +46,31 @@ export const VoicePage: React.FC = () => {
     `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
   const playBlob = useCallback(
-    async (url: string) => {
-      if (muted) return;
+    async (url: string, turnId?: string, manual = false) => {
+      if (muted && !manual) return;
+      if (turnId && playingTurnId === turnId && audioRef.current && !audioRef.current.paused) {
+        audioRef.current.pause();
+        setPlayingTurnId(null);
+        return;
+      }
       try {
         audioRef.current?.pause();
         const el = new Audio(url);
+        el.volume = 1.0;
+        el.onended = () => setPlayingTurnId(null);
+        el.onerror = () => {
+          setPlayingTurnId(null);
+          if (manual) setError('Could not play the audio response.');
+        };
         audioRef.current = el;
+        setPlayingTurnId(turnId || null);
         await el.play();
       } catch {
-        // Browser autoplay policy may require direct interaction on replay
+        setPlayingTurnId(null);
+        if (manual) setError('Playback was blocked by the browser. Please tap Play again.');
       }
     },
-    [muted],
+    [muted, playingTurnId],
   );
 
   const processTranscript = useCallback(
@@ -115,10 +129,11 @@ export const VoicePage: React.FC = () => {
         }
 
         const finalText = answerText.trim() || 'I processed your request.';
+        const turnId = `a-${Date.now()}`;
         setTurns((prev) => [
           ...prev,
           {
-            id: `a-${Date.now()}`,
+            id: turnId,
             role: 'assistant',
             text: finalText,
             messageId,
@@ -127,7 +142,7 @@ export const VoicePage: React.FC = () => {
           },
         ]);
         setStage('done');
-        if (audioUrl) await playBlob(audioUrl);
+        if (audioUrl) await playBlob(audioUrl, turnId, false);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Voice pipeline error.');
         setStage('idle');
@@ -227,6 +242,11 @@ export const VoicePage: React.FC = () => {
 
   const resetSession = () => {
     stopRecording();
+    audioRef.current?.pause();
+    setPlayingTurnId(null);
+    turns.forEach((t) => {
+      if (t.audioUrl) URL.revokeObjectURL(t.audioUrl);
+    });
     setTurns([]);
     setTranscript('');
     setPendingDraft(null);
@@ -271,22 +291,28 @@ export const VoicePage: React.FC = () => {
               {t.audioUrl && (
                 <button
                   type="button"
-                  onClick={() => playBlob(t.audioUrl!)}
+                  onClick={() => playBlob(t.audioUrl!, t.id, true)}
                   className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white/80 hover:bg-white transition-colors"
                 >
                   <span className="w-7 h-7 rounded-full bg-[#c80f72] text-white flex items-center justify-center shrink-0">
-                    <Play className="w-3 h-3 fill-current ml-0.5" />
+                    {playingTurnId === t.id ? (
+                      <Pause className="w-3 h-3 fill-current" />
+                    ) : (
+                      <Play className="w-3 h-3 fill-current ml-0.5" />
+                    )}
                   </span>
                   <span className="flex items-center gap-0.5 h-4 flex-1">
                     {[40, 70, 50, 90, 60, 35, 80, 50].map((h, i) => (
                       <span
                         key={i}
-                        className="w-1 rounded-full bg-[#c80f72]/70"
-                        style={{ height: `${h}%` }}
+                        className={`w-1 rounded-full ${playingTurnId === t.id ? 'bg-[#c80f72] voice-bar' : 'bg-[#c80f72]/70'}`}
+                        style={{ height: `${h}%`, animationDelay: `${i * 0.08}s` }}
                       />
                     ))}
                   </span>
-                  <span className="text-[11px] font-mono text-[#7c7c8d]">{t.durationLabel || 'Play'}</span>
+                  <span className="text-[11px] font-mono text-[#7c7c8d]">
+                    {playingTurnId === t.id ? 'Playing' : t.durationLabel || 'Play'}
+                  </span>
                 </button>
               )}
             </div>

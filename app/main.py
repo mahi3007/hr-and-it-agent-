@@ -125,8 +125,9 @@ def _create_speech_adapter(settings: Settings):
             api_key=settings.resolved_gemini_api_key,
             model=settings.llm_model if "gemini" in settings.llm_model.lower() else "gemini-3.5-flash-lite",
             fallback_whisper_model=settings.local_whisper_model,
+            tts_voice=settings.local_tts_voice,
         )
-    return LocalSpeechAdapter(whisper_model=settings.local_whisper_model)
+    return LocalSpeechAdapter(whisper_model=settings.local_whisper_model, tts_voice=settings.local_tts_voice)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
