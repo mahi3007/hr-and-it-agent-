@@ -1,4 +1,4 @@
-# Ally — HR & IT Helpdesk Agent
+#HR & IT Helpdesk Agent
 
 **A Secure, Voice-Enabled Employee Support System Using RAG, MCP, LangGraph, PostgreSQL RLS, Real Sentence-Gated LLM Streaming, React + Three.js Web UI, and monday.com Integration.**
 
